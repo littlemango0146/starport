@@ -1,0 +1,60 @@
+#path{position:absolute;right:max(calc((100% - 1460px)/2 + var(--pad) + 80px),calc(var(--pad) + 80px));top:clamp(14px,2.5vh,28px);padding:6px 15px 6px 6px;border:1px solid #355982;border-radius:10px;background:linear-gradient(120deg,#102949db,#08162cee);height:62px;gap:5px;font-size:15px;text-align:left}
+#path small{display:block;color:#ffdc75;font:700 14px var(--mono);margin-top:3px}
+.sphere{width:62px;display:block;image-rendering:pixelated}
+#contract{top:28%;left:69%}
+#dialog[data-view=atlas],#dialog[data-view=galaxies]{width:min(608px,100%);max-height:94dvh}
+#dialog[data-view=atlas] #inside{padding:0 18px 14px}
+#dialog[data-view=atlas] .heading{background:#0d1c34;border:0;padding-bottom:0}
+.orbtop,.galrow,.sectors,.orbitdetail>div,.orbfoot,.goals,.hits,.orbitbuttons{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.orbtop{padding:6px 0 10px;color:#aac3e5;font-size:15px}
+.orbtop b{margin-left:auto;font:800 18px var(--mono);color:#ffe18d;margin-right:6px}
+.galrow{width:100%;padding:0 14px 0 0;border:1px solid #395787;background:radial-gradient(ellipse at 15% 70%,#283c70,#0b1531 72%);text-align:left;border-radius:10px;height:69px;overflow:hidden}
+.galrow img{width:110px;height:65px;object-fit:contain}
+.galrow div{flex:1}.galrow small{display:block;font-size:14px;margin-top:3px;color:#a6c3eb;font-weight:500}.galrow span{font-size:14px;color:var(--cyan)}
+.galList{display:grid;gap:10px}.galList .galrow{height:85px}.galList img{width:129px;height:78px}
+.galrow.locked img{opacity:.58}.galrow.locked span{color:#a9beda}
+.sectors{margin:10px 0}
+.sectors button{flex:1;display:grid;gap:2px;padding:7px 0;color:#acbdd5;border:1px solid #334f77;border-radius:8px;background:#132544;font-size:15px}
+.sectors small{font:600 13px var(--mono)}
+.sectors .chosen{background:#153c58;color:#77edff;border-color:#43d8ff}
+.orbits,.trialspace{position:relative;border:1px solid #324c77;border-radius:12px;overflow:hidden;background-color:#030b21;background-image:radial-gradient(#dffeff9c .65px,transparent 1px),radial-gradient(#7691ff87 .9px,transparent 1.5px),radial-gradient(#6fc8ff77 .75px,transparent 1px),radial-gradient(ellipse at 70% 40%,#3c246659,transparent 62%),radial-gradient(ellipse at 18% 76%,#123b756e,transparent 70%);background-size:37px 53px,107px 73px,49px 43px,100% 100%,100% 100%}
+.orbits{height:clamp(190px,26vh,280px)}
+.routes{width:100%;height:100%}.orb{position:absolute;display:flex;flex-direction:column;transform:translate(-50%,-50%);font-size:14px;gap:3px;color:#c8d6ec;min-width:20%;height:46%}
+.orb:active{transform:translate(-50%,-50%) scale(.96)}
+.orb .sphere{height:68%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 8px #5880f42b)}
+.orb span{padding:3px 8px;border-radius:6px;background:#0d1b36d9;border:1px solid #253957}
+.orb.chosen .sphere{filter:drop-shadow(0 0 9px var(--glow));animation:orbitBob 3s ease-in-out infinite}
+@keyframes orbitBob{50%{transform:translateY(-4px)}}
+.orb.chosen span{background:#123250;color:var(--glow);border-color:var(--glow)}
+.orbitdetail{padding:12px 0 10px}.orbitdetail>div>span{color:#90b0d8;font-size:14px}
+.orbitdetail p{font-size:14px;margin:5px 0 10px}
+.orbitbuttons button,.localbtn,.switchAtlas{border:1px solid #355e89;background:#1b3554;color:#c2defe;padding:10px 14px;border-radius:8px;font-size:15px}
+.orbitbuttons button,.orbfoot button{flex:1}
+.orbitbuttons button.go{background:linear-gradient(#90f3ff,#40cbff);border-color:#b1feff;color:#002947}
+.orbtop button{padding:6px 11px;font-size:14px}.orbfoot button{font-size:14px;color:var(--cyan);padding:10px 6px}.orbfoot button:first-child{color:#ffda78}
+.setnote{text-align:center;color:#92b1d5;font-size:14px;margin-top:10px}.blocked{background:#142b4d;color:#f5ca74;justify-content:center!important;padding:10px;border-radius:6px;font-size:14px}
+.switchAtlas{float:right;padding:5px 10px;margin-left:10px}
+.coretitle{font-size:18px;font-weight:800;color:#73deff}.coretitle.second{margin-top:22px;color:#cf9dff}
+.goals{color:#ffda78;padding:12px 0;font-size:15px}.goals+p{font-size:14px;margin:0}
+.trialspace{padding:22px 12px;text-align:center;color:var(--gold)}.range{height:32px;position:relative;background:#19325c;margin:55px 5px;box-shadow:inset 0 1px 5px #061022;border-radius:5px}
+.zone{width:26%;height:100%;background:linear-gradient(90deg,#31bff4 31%,#ffbd37 31% 69%,#31bff4 69%);position:absolute;transform:translateX(-50%);box-shadow:0 0 20px #4fcfff65}
+#cursor{position:absolute;top:-10px;bottom:-10px;background:white;width:4px;transform:translateX(-50%);box-shadow:0 0 6px black,0 0 20px white}
+.hits span{flex:1;background:#102a50;border-radius:5px;padding:6px 0;font-size:14px}.hits .hit0{color:#ff8b94}.hits .hit1{color:var(--cyan)}
+.result{display:grid;gap:10px;margin:24px 0}.result strong{font-size:48px}.result b{color:white}
+[data-do=pulse]{height:55px;margin-bottom:12px;font-size:18px}
+@media(max-width:920px){#contract{top:33%;left:71%}#path{height:57px;right:100px}.sphere{width:53px}}
+@media(max-width:650px){
+#path{right:calc(var(--pad) + 55px);top:10px;height:45px;font-size:13px;padding:3px 8px 3px 3px;gap:2px;border-radius:8px}#baseplanet img{width:39px}#path small{font-size:12px;margin-top:1px}
+#contract{top:43%;left:auto;right:3%;transform:none;font-size:11px}
+#dialog[data-view=atlas] #inside{padding:0 12px 11px}.orbtop{padding:4px 0 8px}.orbtop b{font-size:16px}
+.galrow,.galList .galrow{height:62px;padding-right:8px;font-size:15px;gap:3px}.galrow img,.galList img{width:80px;height:57px}
+.galrow span,.galrow small{font-size:13px}
+.sectors button{font-size:14px;padding:6px 0}.orb{width:25%;font-size:13px}.orb span{padding:3px 5px}
+.orbitdetail p,.setnote{font-size:13px}.orbfoot button,.orbitbuttons button{font-size:14px;padding-inline:5px}.goals{font-size:13px}
+}
+@media(max-width:380px){#path{right:59px;min-width:68px}#baseplanet img{width:29px}#progress{max-width:50%;min-width:138px}#progress span{font-size:10px}#progress>div:first-child{font-size:12px}.galrow img,.galList img{width:59px}.galrow{font-size:14px}.galrow span,.galrow small{font-size:12px}.orb{font-size:12px}}
+@media(max-height:730px){.orbits{height:165px}.sectors{margin:6px 0}.sectors button{padding:4px 0}.orbitdetail{padding:8px 0}.setnote{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.orb.chosen .sphere{animation:none}}
+.galList .earned{color:#68efad}
+.galList .galrow{min-height:86px}
+@media(max-width:420px){.galList .galrow{min-height:78px}.galList img{width:58px}.galList .galrow span,.galList .galrow small{font-size:12px}.galList .galrow small{white-space:normal}.galList .galrow{font-size:14px}}

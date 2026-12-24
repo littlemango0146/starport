@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071126">
+<link rel="preload" as="image" href="harbor.png">
+<title>星港計畫 · 星系遠征</title>
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="cosmos.css"></head>
+<body>
+<main>
+<header><div class="wrap">
+<div class="brand"><i data-art="logo"></i><div>星港計畫<small>STARPORT</small></div></div>
+<div class="wallet"><div class="cash"><i data-art="cash"></i><div><strong id="cash"></strong><span id="rate"></span></div></div>
+<button data-do="lab" class="gem"><i data-art="gem"></i><b id="gem"></b></button></div>
+<div class="tools"><button id="sound" data-do="sound" aria-label="音效"></button><button data-do="settings" aria-label="設定"><i data-i="gear"></i></button></div>
+</div></header>
+<section id="sky">
+<canvas id="world"></canvas>
+<div class="skyhud">
+<button id="progress" data-do="map"><div><i data-i="flag"></i><b id="target"></b><span id="distance"></span></div><div class="track"><div id="fill"></div></div></button>
+<div class="extras"><button data-do="gift" id="gift"><i data-art="chest"></i><span id="giftlabel">補給</span></button><button data-do="awards" id="awards"><i data-art="cup"></i>成就</button></div>
+</div>
+<button id="path" data-do="universe"><span id="baseplanet"></span><span><b id="baseName"></b><small id="dust"></small></span></button>
+<button id="drone" data-do="drone" hidden aria-label="攔截補給無人機"><i data-art="drone"></i></button>
+<button id="contract" data-do="missions" hidden></button><div id="combo"></div>
+<div class="controls">
+<button id="heat" data-do="heat"><div><i data-i="bolt"></i>超載<span id="fuel"></span></div><div class="track"><div id="power"></div></div></button>
+<button id="launch" data-do="launch"><div id="build"></div><div class="ltext"><i data-i="rocket"></i><span id="action">點火發射</span><small id="duration"></small></div></button>
+<button id="auto" data-do="auto" role="switch"><span>自動發射</span><div></div></button>
+</div>
+<div id="fx"></div>
+</section>
+<section id="deck"><div class="wrap">
+<div id="quest"><button data-do="missions" class="taskdesc"><i data-art="mission"></i><em>任務</em><b id="questName"></b><span id="questCount"></span></button><button data-do="quest" id="reward"></button></div>
+<div class="bar"><div id="tabs"></div><button id="qty" data-do="qty"></button></div>
+<div id="cards"></div>
+</div></section>
+<nav><div class="wrap" id="nav"></div></nav>
+</main>
+<div id="shade" hidden><section id="dialog" role="dialog" aria-modal="true" aria-labelledby="title"><div class="heading"><b id="title"></b><button data-do="close" aria-label="關閉"><i data-i="x"></i></button></div><div id="inside"></div></section></div>
+<div id="toast" role="status"></div>
+<script src="art.js"></script><script src="cosmos.js"></script><script src="scene.js"></script><script src="game.js"></script>
+</body></html>
