@@ -38,16 +38,16 @@ const tierNeed=()=>Math.min(30,1+Math.floor(s.era/5))
 const focusSector=()=>s.era%5
 const costOf=(i,n=s.rank[i])=>Math.ceil(8*1.59**regionOf(i)*[1,1,1.35,1.7][i%4]*2.35**n)
 const dustRate=()=>dustBase()*(1+Math.floor(s.m/4))*power()[2]
-const dustBase=()=>(mastered(0)?1.5:1)*1.4**s.laws[2]*(1+.13*setCount())*(kind(s.port)===2?1.6:1)*([1.25,1,1,1,2.2][galOf(s.port)])
+const dustBase=()=>dustBuff()*(mastered(0)?1.5:1)*1.4**s.laws[2]*(1+.13*setCount())*(kind(s.port)===2?1.6:1)*([1.25,1,1,1,2.2][galOf(s.port)])
 const activeType=n=>kind(s.port)===n
 const portLevels=()=>s.rank.reduce((a,v)=>a+v,0)
-const planetCash=()=>1.025**Math.min(700,portLevels()-1)*(s.port!==0&&activeType(0)?2:1)*(galOf(s.port)==1?3:1)*2.5**s.laws[0]*(mastered(1)?4:1)
-const planetRange=()=>1.16**setCount()*(activeType(1)?1.8:1)*(galOf(s.port)==2?2.5:1)*1.8**s.laws[1]*(mastered(2)?3:1)
+const planetCash=()=>incomeBuff()*1.025**Math.min(700,portLevels()-1)*(s.port!==0&&activeType(0)?2:1)*(galOf(s.port)==1?3:1)*2.5**s.laws[0]*(mastered(1)?4:1)
+const planetRange=()=>rangeBuff()*1.16**setCount()*(activeType(1)?1.8:1)*(galOf(s.port)==2?2.5:1)*1.8**s.laws[1]*(mastered(2)?3:1)
 const tally=()=>s.marks.reduce((a,b)=>a+b,0)
-const warpMultiplier=()=>(1+.05*tally())*(mastered(4)?2:1)
+const warpMultiplier=()=>coreBuff()*(1+.05*tally())*(mastered(4)?2:1)
 function gainDust(n){s.dust+=n}
-function collectFlight(manual,crit){
- const gain=dustRate()*(manual?1.5:1)*(crit?2:1)*(boosted()?2:1)
+function collectFlight(manual,crit,sl=1){
+ const gain=dustRate()*(sl===18?6:1)*(manual?1.5:1)*(crit?2:1)*(boosted()?2:1)
  gainDust(gain)
 }
 function reentryReward(){return 3+Math.floor(s.marks.slice(focusSector()*3,focusSector()*3+3).reduce((a,b)=>a+b,0)/3)}
@@ -57,9 +57,10 @@ function rebuild(deep){
  for(const k of ['gem','tech','total','record','drone','awarded','taps','maxCombo','sound','motion','gift','spent','crits','over','totalCash','auto','started','plan','log','autoExpand',...Object.keys(orbitSave())])s[k]=old[k]
  s.warp=old.warp+delta;s.warps=old.warps+(deep?0:1);s.eraWarps=deep?0:old.eraWarps+1
  s.eraFlights=deep?0:old.eraFlights;s.before=s.totalCash;s.legacy=false
+ changeEra(old,deep)
  if(deep){s.era++;s.echo+=bonus;currentRegion=focusSector()*3;selected=currentRegion*4}
  combo=overEnd=0;pendingAuto=now()+1800;launchAt=-10000;batch=0;act('tab',0);openPage('close');sound()
- msg(deep?'星系重生成功！獲得 '+bonus+' 枚源核':'躍遷成功！獲得 '+delta+' 枚星核')
+ msg(deep?'星系重生成功！獲得 '+bonus+' 枚源核、1 天賦點':'躍遷成功！獲得 '+delta+' 枚星核')
 
 }
 let currentRegion=0,selected=0,lastPort=-1,trial=null
@@ -150,7 +151,7 @@ function atlasUI(){
  const desc=(i===0?'起始基地':localPerks[kind(i)])+' · '+galaxies[g][2]
  let action=can?'<div class="orbitbuttons">'+(d&&!active?btn('station','設為母港',i,'localbtn'):'')+(d>=30?'<span>已滿級</span>':'<button id="settle" data-do="settle" data-num="'+i+'">開發 ✦ '+fmt(costOf(i))+'</button>')+'</div>':'<div class="blocked">'+regionBlocked(r)+'</div>'
  let detail='<div class="orbitdetail"><div><b>'+worlds[i]+'　<span style="color:'+colorTypes[kind(i)]+'">'+orbitTypes[kind(i)]+'</span></b><span>'+(active?'母港 · ':'')+(d?'Lv.'+d:'未開發')+'</span></div><p>駐紮時 '+desc+'</p>'+action+'</div>'
- return '<div class="orbtop"><span>星球 '+countPlanets()+'/60</span><b id="dust2">✦ '+fmt(s.dust)+'</b>'+btn('orbitHelp','玩法',0,'localbtn')+'</div>'+galRow+tabs+'<div class="orbits" style="--glow:'+galaxies[g][1]+'">'+paths+nodes+'</div>'+detail+
+ return '<div class="orbtop"><span>星球 '+countPlanets()+'/60</span><b id="dust2">✦ '+fmt(s.dust)+'</b>'+btn('voyage','遠征',0,'localbtn')+btn('orbitHelp','玩法',0,'localbtn')+'</div>'+galRow+tabs+'<div class="orbits" style="--glow:'+galaxies[g][1]+'">'+paths+nodes+'</div>'+detail+
  '<div class="orbfoot">'+btn('trial','裂隙挑戰 '+'★'.repeat(s.marks[r])+'☆'.repeat(3-s.marks[r]),r,'localbtn')+btn('map','航程強化 '+(s.picks?'('+s.picks+')':''),0,'localbtn')+'</div>'+
  (g===focusSector()?'<button id="frontier" class="cta" data-do="frontier">批量開發</button>':'')+'<div class="setnote">'+(countPlanets(r*4,4)===4?'星團已集齊，獲得射程及星塵加成':countPlanets(r*4,4)===3?'再開發 1 顆，射程 ×1.16、星塵加成 +13%':'開發 3 顆可推進航線，集齊 4 顆獲星團加成')+'</div>'
 }
@@ -160,7 +161,7 @@ function galaxyUI(){
 function orbitScreen(k){
  if(k==='atlas')return atlasUI()
  if(k==='galaxies')return galaxyUI()
- if(k==='orbitHelp')return '<p>巡航策略可選自動拓展，批量開發保留原母港。每次發射獲得星塵，手動 ×1.5、暴擊 ×2、超載 ×2，三者可以疊加。每跨越 4 個航程目標，基礎產量增加 1。開啟自動發射可離線獲得星塵。</p>'+
+ if(k==='orbitHelp')return '<p>巡航策略可選自動拓展，批量開發保留原母港。每次發射獲得星塵，手動 ×1.5、暴擊 ×2、超載 ×2，三者可以疊加。每跨越 4 個航程目標，基礎產量增加 1。星系遠征依本代目標執行，和母港獎勵可同時生效。開啟自動發射可離線獲得星塵。</p>'+
  row('星塵產量',dustRate().toFixed(2)+' / 自動發射　'+(dustRate()*1.5).toFixed(2)+' / 手動發射','','gem')+
  row('星港開發','每開發或升級一次，全局收益 ×1.025，最多疊加 700 次。每顆星球最高 30 級。當前收益 '+mult(1.025**Math.min(700,portLevels()-1))+'。')+
  row('母港選擇','開發即自動駐紮。隨時切換已開發的母港，只啟用該星球及所屬星系的駐紮效果。')+

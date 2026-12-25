@@ -8,7 +8,7 @@ function power(core=s.warp,era=s.era){
 const plans=['手動配點','均衡發展','遠航優先','經貿優先']
 const orders=[[0],[1,0,2,0,1],[1,1,0,1,2],[0,0,2,0,1]]
 const names=['收益','射程','星塵']
-const defaultRun=()=>({version:3,plan:1,started:false,elapsed:0,eraFlights:0,charge:100,bank:{jobs:0,cash:0,gems:0,awards:0,boxes:0,contracts:0},log:[],before:0,autoExpand:false,legacy:false})
+const defaultRun=()=>({...newVoyage(),version:4,plan:1,started:false,elapsed:0,eraFlights:0,charge:100,bank:{jobs:0,cash:0,gems:0,awards:0,boxes:0,contracts:0},log:[],before:0,autoExpand:false,legacy:false})
 function loadRun(){
  try{
  const raw=localStorage.getItem(key),d=JSON.parse(raw)
@@ -18,7 +18,8 @@ function loadRun(){
  d.before=d.totalCash||0;d.started=d.auto;d.charge=100;d.eraFlights=d.flights||0;d.legacy=d.m>=8||d.eraWarps>0
  if(!d.rank){d.dust=Math.min(150,2*(d.total||0));d.eraWarps=d.warps||0}
  }
- s={...s,...d,version:3}
+ s={...s,...d,version:4}
+ recoverVoyage(d,raw)
  }catch{persistent=false}
 }
 function autoCollect(){
@@ -90,11 +91,11 @@ function settleMinute(offlineRun=false){
  if(!offlineRun&&!page&&(levels||built||picks))pop('巡航結算 · '+(levels?'設備 +'+levels:built?'開發 +'+built:'強化 +'+picks),'green',50,30)
  save()
 }
-function recharge(){return 90-2*l(14)}
+function recharge(){return Math.ceil((90-2*l(14))*(branch(2,3)?.75:1)/(1+relic(6)))}
 function startBurst(){
  if(s.charge<100||boosted())return
  s.charge-=100;overEnd=now()+30000;s.over++
- if(!page){particles(28,true);msg('超載 30 秒 · 收益 ×3　星塵 ×2')}
+ if(!page){particles(28,true);msg('超載 30 秒 · 收益 '+factor(burstCash())+'　星塵 ×2')}
 }
 function runCruise(dt){
  s.charge=Math.min(300,s.charge+100*dt/recharge())
@@ -132,7 +133,7 @@ function cruiseHUD(txt){
  txt('questName',plans[s.plan]);txt('questCount',s.auto?(s.log.length?'設備 +'+s.log[0].levels+' 級':'每分鐘結算'):'巡航暫停')
  $('pass').style.width=s.elapsed/60*100+'%'
  txt('reward','巡航策略')
- cosmicHUD()
+ voyageHUD(txt);cosmicHUD()
  if($('frontier')){
  const b=expansion()
  txt('frontier',b.steps.length?'批量開發 '+b.steps.length+' 級 · ✦ '+fmt(b.cost):countPlanets(focusSector()*12,12,tierNeed())===12?'本世代開發完成':'累積星塵中')
@@ -145,7 +146,7 @@ function cores(m=s.m){
  return Math.ceil((1+Math.floor(Math.max(0,m-8)/2))*warpMultiplier())
 }
 function warpGain(){return smallReady()?cores():0}
-function reentryAllowed(){return s.era<150&&countPlanets(focusSector()*12,12,tierNeed())===12&&s.eraWarps>0&&(s.legacy||s.eraFlights>=180)}
+function reentryAllowed(){return s.era<150&&countPlanets(focusSector()*12,12,tierNeed())===12&&s.eraWarps>0&&(s.legacy||progressOfEra()>=180)}
 function factor(n){return '×'+(n<1000?+n.toFixed(3):fmt(n))}
 function starter(p){
  const openingReach=1.13**tech(1)*planetRange()
@@ -168,13 +169,18 @@ function tierCard(deep,confirming=false){
  let benefit=deep?'源核 +'+reentryReward():'星核 +'+cores()
  let desc=deep?(s.era<4?'解鎖'+galaxies[s.era+1][0]:'前往'+galaxies[(s.era+1)%5][0])+' · 永久保留所有星核':'每多飛越兩站，基礎獎勵再加 1 星核'
  let next=8+2*(Math.floor(Math.max(0,s.m-8)/2)+1)
- let checklist=deep?gate(target+' Lv.'+rank,countPlanets(g*12,12,rank),12)+gate('本代小重生',s.eraWarps,1)+(s.legacy?'':gate('本代發射',s.eraFlights,180)):gate('同步軌道 km',s.alt,35786)+(s.legacy?'':gate('本輪發射',s.flights,40))
+ let checklist=deep?gate(target+' Lv.'+rank,countPlanets(g*12,12,rank),12)+gate('本代小重生',s.eraWarps,1)+(s.legacy?'':gate('航程點',progressOfEra(),180)):gate('同步軌道 km',s.alt,35786)+(s.legacy?'':gate('本輪發射',s.flights,40))
  let out='<section class="tier '+(deep?'big':'little')+'"><div class="tiername">'+art(deep?'logo':'gem')+'<div><b>'+label+' · '+head+'</b><small>'+(deep?'第 '+(s.era+1)+' 代':'第 '+(s.warps+1)+' 次')+'</small></div><em>'+benefit+'</em></div>'+factors(deep)
  if(confirming){
- const start=starter(nextPower(deep))
- out+='<p>重建後首發（普通巡航，未計暴擊）</p><div class="firstflight"><b>'+money(start[0])+'</b><b>'+fmt(start[1])+' km</b><b>✦ '+(start[2]<100?+start[2].toFixed(2):fmt(start[2]))+'</b></div><p>本次清除現金、設備、本輪航程強化、主線及委託，起始資金 $1,250。星球、科研、晶石、星塵、勳章和兩種核心都保留。'+(deep?'新世代須重新完成一次小重生。':'本代累計發射次數保留。')+'</p>'+btn(deep?'reborn':'reset','確認'+label+' · '+benefit,0,'cta go')+btn('warp','再想一下',0,'cta')
+ const start=starter(nextPower(deep)),sl=deep?1:sling()
+ start[1]*=sl
+ if(sl===3)start[0]*=3
+ if(sl===18)start[2]*=6
+ out+='<p>重建後首發（巡航，含彈弓效果，未計暴擊）</p><div class="firstflight"><b>'+money(start[0])+'</b><b>'+fmt(start[1])+' km</b><b>✦ '+(start[2]<100?+start[2].toFixed(2):fmt(start[2]))+'</b></div><p>本次清除現金、設備、本輪航程強化、主線及委託，起始資金 $1,250。星球、科研、晶石、星塵、勳章、天賦、暗物質、遺物和兩種核心都保留。'+(deep?'天賦點 +1，重置航程點及星系進度，下代須重新小重生。':'保留本代航程點、星系進度，其後每次發射 +3 點。')+'</p>'+btn(deep?'reborn':'reset','確認'+label+' · '+benefit,0,'cta go')+btn('warp','再想一下',0,'cta')
  }else{
  out+='<div class="gates">'+checklist+'</div><small class="note">'+desc+'</small>'
+ if(deep)out+='<small class="note">大重生 +1 天賦點 · '+(s.eraWarps?'每次發射 +3 點':'每發 +1 點，小重生後每發 +3 點')+'</small>'
+ else out+='<small class="note">'+(s.eraWarps?'本代已加速 · 每發 +3 點，不再疊加':'本代首次小重生，航程點由每發 1 點變 3 點')+'</small>'
  if(!deep&&s.m>=8)out+='<small class="note">再到'+goal(next-1)[0]+'可獲 '+cores(next)+' 星核</small>'
  out+=ready?btn(deep?'deep':'confirm','預覽'+label,0,'cta go'):btn(deep?'gselect':'map',deep?'查看目標星系':'查看航程',g,'cta')
  }
@@ -182,7 +188,7 @@ function tierCard(deep,confirming=false){
 }
 function prestige(k){
  if(k==='deep'||k==='confirm')return tierCard(k==='deep',true)
- return '<div class="inventory"><span>星核 '+fmt(s.warp)+'</span><span>源核 '+s.echo+'</span>'+btn('laws','永久法則',0,'localbtn')+'</div><p class="explain">大字是這次提升的倍數，小字是重生系統的累計倍率。未解鎖時顯示達標預估，設備加成會重置。</p>'+tierCard(false)+tierCard(true)+'<details><summary>倍率怎樣計算？</summary><p>每顆星核為小重生基礎倍率加上收益 1、射程 0.25、星塵 0.1。星核獎勵依航程及勳章計算，當前獎勵倍率 '+factor(warpMultiplier())+'，向上取整。</p><p>前 5 次大重生每次獨立乘上 10、3、2。第 6 次起收益 ×2、射程 ×1.25，星塵至第 35 次 ×1.43，之後 ×1.12。每三枚當地裂隙勳章多獲一枚源核。</p></details>'
+ return '<div class="vActions">'+btn('talents','天賦 · 可用 '+spare()+' 點',0,'cta')+btn('relics','傳說遺物 '+s.vault.filter(Boolean).length+'/10',0,'cta')+'</div><div class="inventory"><span>星核 '+fmt(s.warp)+'</span><span>源核 '+s.echo+'</span>'+btn('laws','永久法則',0,'localbtn')+'</div><p class="explain">大字是這次提升的倍數，小字是重生系統的累計倍率。未解鎖時顯示達標預估，設備加成會重置。</p>'+tierCard(false)+tierCard(true)+'<details><summary>倍率怎樣計算？</summary><p>每顆星核為小重生基礎倍率加上收益 1、射程 0.25、星塵 0.1。星核獎勵依航程、勳章、天賦和遺物計算，當前獎勵倍率 '+factor(warpMultiplier())+'，向上取整。</p><p>前 5 次大重生每次獨立乘上 10、3、2。第 6 次起收益 ×2、射程 ×1.25，星塵至第 35 次 ×1.43，之後 ×1.12。每三枚當地裂隙勳章多獲一枚源核。</p></details>'
 }
 function activate(){
  if(!s.started){s.started=true;s.auto=true;if(s.ready>=1)fire(false);msg('巡航啟動 · 自動發射與領獎，每分鐘結算');save();return}
@@ -200,6 +206,6 @@ function cruiseAction(a,n){
  if(bought){sound();pickRegion(regionOf(firstFrontier()));openPage('atlas',true);msg('完成 '+bought+' 級開發 · 母港不變')}
  else msg('未有可批量開發的星球')
  break}
- default:orbitAction(a,n)
+ default:voyageAction(a,n)
  }
 }

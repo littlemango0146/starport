@@ -119,6 +119,7 @@ function particles(n,fire=false){
 }
 function paint(t){
  requestAnimationFrame(paint)
+ if(typeof s==="undefined")return
  if(t-lastFrame<24||!s)return
  let dt=Math.min(3,(t-lastFrame)/16.67);lastFrame=t
  let hue=s.port?500+s.port:[0,23,-33,58,110,-70,148,-140][Math.floor(s.m/3)%8]
