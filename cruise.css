@@ -1,0 +1,47 @@
+#quest{position:relative;overflow:hidden}#pass{position:absolute;left:0;bottom:0;background:#54ddff;height:3px;transition:width .15s linear}
+#questCount{font-family:inherit;font-size:14px}
+#reward{color:#6ce5ff;background:#124469;border-color:#3884a9}
+#launch.flying{background:linear-gradient(#7df8ef,#28cad8);border-color:#8effff;box-shadow:0 5px #14798a,0 7px #0d1f39,inset 0 2px #c8fffd;color:#062d42;text-shadow:none}
+#launch.flying:after{display:none}#launch.flying #build{background:#033e6a30}
+#drone{animation-duration:18s}
+#dialog:is([data-view=warp],[data-view=deep],[data-view=confirm]){width:min(580px,100%);max-height:94dvh}
+.inventory,.tiername,.firstflight,.gate{display:flex;align-items:center;gap:12px}
+.inventory{font-weight:750;color:#ffdc89}.inventory span+span{color:#dbc4ff}.inventory button{margin-left:auto;padding:6px 12px}
+.explain{margin:10px 0;font-size:14px}
+.tier{--accent:#5ce4ff;background:linear-gradient(120deg,#153450,#101e38);border:1px solid #315578;border-radius:12px;padding:14px}
+.tier.big{--accent:#d2afff;background:linear-gradient(120deg,#302957,#181d3c);border-color:#60508e;margin-top:14px}
+.tiername .art{width:35px;height:35px}.tiername b{display:block;font-size:17px}.tiername small{color:#a8bfdc}
+.tiername em{margin-left:auto;color:var(--accent);font-weight:bold;font-style:normal}
+.factors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0;padding:10px 0;background:#06122594;border-radius:8px;text-align:center}
+.factors div+div{border-left:1px solid #7285ab4d}
+.factors small,.note{display:block;font-size:14px;color:#b9cce6}
+.factors strong,.firstflight b{color:var(--accent);font:900 clamp(19px,5.5vw,26px) var(--mono);display:block;margin:4px 0}
+.factors span{font:600 13px var(--mono);color:#d3e5ff;overflow-wrap:anywhere}
+.gates{display:grid;gap:6px;margin-bottom:9px}
+.gate{font-size:14px;gap:8px}.gate span{width:132px}.gate b{font:700 13px var(--mono);color:var(--accent);min-width:58px;text-align:right}
+.gate div{flex:1;height:6px;border-radius:4px;background:#051127;overflow:hidden}
+.gate i{height:100%;background:var(--accent)}
+.tier .cta{margin-top:10px;color:var(--accent);background:#1a3052;box-shadow:inset 0 0 0 1px #768eb755}.tier .cta.go{background:var(--accent);color:#091530}
+.firstflight{justify-content:space-around;flex-wrap:wrap;margin-bottom:12px}
+.firstflight b{font-size:17px}
+details{padding-top:14px;color:#a8c6e8;font-size:14px}
+summary{cursor:pointer}details p{margin-top:8px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plans button{flex-direction:column;padding:13px 6px;border:1px solid #2e496d;border-radius:10px;background:#162945;gap:4px}
+.plans small{color:#b2c6df;font-weight:450;font-size:14px}
+.plans .sel{color:#7df2ff;border-color:#6de7ff;background:#124163}
+#frontier{margin-top:8px;font-size:14px;padding:7px 8px}
+@media(max-width:600px){
+#questCount{font-size:12px}
+#dialog:is([data-view=warp],[data-view=confirm],[data-view=deep]) #inside{padding:10px}
+.tier{padding:10px}.tiername{gap:6px}.tiername b,.tiername em{font-size:14px}.tiername small{font-size:12px}
+.tiername .art{width:27px;height:27px}
+.gate,.note,.explain,.plans small{font-size:13px}.gate span{width:116px}
+.factors{margin:8px 0}.factors span{font-size:11px;letter-spacing:-.65px}.tier.big{margin-top:9px}
+.firstflight b{font-size:14px}.inventory{font-size:14px}
+#dialog[data-view=warp] .heading{padding:6px 12px}
+#quest .taskdesc{gap:5px}
+#launch .ltext{font-size:17px}
+}
+@media(max-width:359px){.tiername .art{display:none}#questCount{font-size:11px}.plans small{font-size:12px}}
+

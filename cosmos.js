@@ -37,7 +37,8 @@ const mastered=i=>countPlanets(i*12,12)===12
 const tierNeed=()=>Math.min(30,1+Math.floor(s.era/5))
 const focusSector=()=>s.era%5
 const costOf=(i,n=s.rank[i])=>Math.ceil(8*1.59**regionOf(i)*[1,1,1.35,1.7][i%4]*2.35**n)
-const dustRate=()=> (1+Math.floor(s.m/4))*1.43**Math.min(35,s.era)*(mastered(0)?1.5:1)*1.4**s.laws[2]*(1+.13*setCount())*(kind(s.port)===2?1.6:1)*([1.25,1,1,1,2.2][galOf(s.port)])
+const dustRate=()=>dustBase()*(1+Math.floor(s.m/4))*power()[2]
+const dustBase=()=>(mastered(0)?1.5:1)*1.4**s.laws[2]*(1+.13*setCount())*(kind(s.port)===2?1.6:1)*([1.25,1,1,1,2.2][galOf(s.port)])
 const activeType=n=>kind(s.port)===n
 const portLevels=()=>s.rank.reduce((a,v)=>a+v,0)
 const planetCash=()=>1.025**Math.min(700,portLevels()-1)*(s.port!==0&&activeType(0)?2:1)*(galOf(s.port)==1?3:1)*2.5**s.laws[0]*(mastered(1)?4:1)
@@ -48,19 +49,18 @@ function gainDust(n){s.dust+=n}
 function collectFlight(manual,crit){
  const gain=dustRate()*(manual?1.5:1)*(crit?2:1)*(boosted()?2:1)
  gainDust(gain)
- if(s.total===5&&countPlanets()===1&&explorationCue())msg('星塵已足夠！打開宇宙，建立第二座星港')
 }
-function reentryAllowed(){return s.era<150&&countPlanets(focusSector()*12,12,tierNeed())===12&&s.eraWarps>0}
 function reentryReward(){return 3+Math.floor(s.marks.slice(focusSector()*3,focusSector()*3+3).reduce((a,b)=>a+b,0)/3)}
 function rebuild(deep){
  let old=s,delta=deep?0:warpGain(),bonus=deep?reentryReward():0
  s=fresh()
- for(const k of ['gem','tech','total','record','drone','awarded','taps','maxCombo','sound','motion','gift','spent','crits','over','totalCash','auto','bot',...Object.keys(orbitSave())])s[k]=old[k]
+ for(const k of ['gem','tech','total','record','drone','awarded','taps','maxCombo','sound','motion','gift','spent','crits','over','totalCash','auto','started','plan','log','autoExpand',...Object.keys(orbitSave())])s[k]=old[k]
  s.warp=old.warp+delta;s.warps=old.warps+(deep?0:1);s.eraWarps=deep?0:old.eraWarps+1
+ s.eraFlights=deep?0:old.eraFlights;s.before=s.totalCash;s.legacy=false
  if(deep){s.era++;s.echo+=bonus;currentRegion=focusSector()*3;selected=currentRegion*4}
  combo=overEnd=0;pendingAuto=now()+1800;launchAt=-10000;batch=0;act('tab',0);openPage('close');sound()
  msg(deep?'星系重生成功！獲得 '+bonus+' 枚源核':'躍遷成功！獲得 '+delta+' 枚星核')
- if(deep)openPage('laws')
+
 }
 let currentRegion=0,selected=0,lastPort=-1,trial=null
 function pickRegion(r){
@@ -68,8 +68,8 @@ function pickRegion(r){
  selected=Array.from({length:4},(_,i)=>start+i).find(i=>!s.rank[i])??(regionOf(s.port)===r?s.port:start)
 }
 function firstFrontier(){
- for(let i=0;i<60;i++)if(!s.rank[i]&&opened(regionOf(i)))return i
- return s.port
+ for(let i=0;i<60;i++)if(galOf(i)===focusSector()&&s.rank[i]<tierNeed()&&opened(regionOf(i)))return i
+ return focusSector()*12
 }
 function explorationCue(){
  const next=firstFrontier()
@@ -81,9 +81,8 @@ function cosmicHUD(){
  }
  const stamp='✦ '+fmt(s.dust)
  for(const name of ['dust','dust2'])if($(name)&&$(name).textContent!==stamp)$(name).textContent=stamp
- $('navatlas').classList.toggle('dot',explorationCue()||s.picks>0)
- $('navwarp').classList.toggle('dot',reentryAllowed()||s.echo>0||s.m>=8&&!s.eraWarps)
- $('path').classList.toggle('dot',s.picks>0)
+ $('navatlas').classList.toggle('dot',!s.autoExpand&&expansion().steps.length>=4)
+ $('navwarp').classList.toggle('dot',reentryAllowed()||smallReady()&&!s.eraWarps)
  if($('settle')){
  const diff=costOf(selected)-s.dust
  $('settle').classList.toggle('go',diff<=0)
@@ -153,25 +152,15 @@ function atlasUI(){
  let detail='<div class="orbitdetail"><div><b>'+worlds[i]+'　<span style="color:'+colorTypes[kind(i)]+'">'+orbitTypes[kind(i)]+'</span></b><span>'+(active?'母港 · ':'')+(d?'Lv.'+d:'未開發')+'</span></div><p>駐紮時 '+desc+'</p>'+action+'</div>'
  return '<div class="orbtop"><span>星球 '+countPlanets()+'/60</span><b id="dust2">✦ '+fmt(s.dust)+'</b>'+btn('orbitHelp','玩法',0,'localbtn')+'</div>'+galRow+tabs+'<div class="orbits" style="--glow:'+galaxies[g][1]+'">'+paths+nodes+'</div>'+detail+
  '<div class="orbfoot">'+btn('trial','裂隙挑戰 '+'★'.repeat(s.marks[r])+'☆'.repeat(3-s.marks[r]),r,'localbtn')+btn('map','航程強化 '+(s.picks?'('+s.picks+')':''),0,'localbtn')+'</div>'+
- '<div class="setnote">'+(countPlanets(r*4,4)===4?'星團已集齊，獲得射程及星塵加成':countPlanets(r*4,4)===3?'再開發 1 顆，射程 ×1.16、星塵加成 +13%':'開發 3 顆可推進航線，集齊 4 顆獲星團加成')+'</div>'
+ (g===focusSector()?'<button id="frontier" class="cta" data-do="frontier">批量開發</button>':'')+'<div class="setnote">'+(countPlanets(r*4,4)===4?'星團已集齊，獲得射程及星塵加成':countPlanets(r*4,4)===3?'再開發 1 顆，射程 ×1.16、星塵加成 +13%':'開發 3 顆可推進航線，集齊 4 顆獲星團加成')+'</div>'
 }
 function galaxyUI(){
  return '<p>選擇星系查看航線。每完成 12 顆星球，即可永久獲得該星系的收藏加成。</p><div class="galList">'+galaxies.map(([name,c,bonus],i)=>'<button class="galrow '+(i>s.era?'locked':'')+'" data-do="gselect" data-num="'+i+'"><img src="'+galaxySprite(i)+'" alt=""><div><b style="color:'+c+'">'+name+'</b><small>駐紮 · '+bonus+'</small><small class="'+(mastered(i)?'earned':'')+'">'+(mastered(i)?'✓ ':'')+'收藏 · '+treasures[i]+'</small></div><span>'+(i>s.era?'重生 '+i+' 次':countPlanets(i*12,12)+' / 12')+'</span></button>').join('')+'</div>'+btn('warp','查看重生條件',0,'cta go')
 }
-function warpUI(confirming=false){
- let available=warpGain(),r=focusSector(),has=countPlanets(12*r,12,tierNeed())
- let html='<div class="coretitle">第一層 · 星港躍遷</div>'+row('星核 '+fmt(s.warp)+'　<span class="green">+'+fmt(available)+'</span>','抵達同步軌道後可躍遷。裂隙勳章使獎勵增加 '+5*tally()+'%。星核取整時向上取。','','gem')+row('躍遷後的星核加成','收益 '+mult(1+(s.warp+available)*.65)+'　射程 '+mult(1+(s.warp+available)*.08))
- if(s.era===150&&!confirming)return '<div class="coretitle">全星域通關 · 150 代</div><p>所有星球已達 30 級。你仍可繼續突破航程紀錄、挑戰裂隙或重建星港。</p>'+html+btn('confirm','查看躍遷',0,'cta')+btn('laws','永久法則',0,'cta')
- if(confirming)return html+'<p>將重置現金、設備、本輪航程強化、主線和委託。保留所有星球、星塵、晶石、科研、星核、法則及成就。自動設定沿用，自動升級需再次飛抵中軌。</p>'+btn('reset','確認重建星港',0,'cta go')
- html+=(available?btn('confirm','躍遷 · 獲得 '+fmt(available)+' 星核',0,'cta go'):btn('map','查看航程 · 目標 35,786 km',0,'cta'))
- return html+'<div class="coretitle second">第二層 · 星系重生</div>'+row('第 '+(s.era+1)+' 次重生','開發'+galaxies[r][0]+'的 12 顆星球至 Lv.'+tierNeed()+'，並於本世代躍遷一次。',btn('gselect','星圖',r),'logo')+
- '<div class="goals"><span>星球 '+has+'/12</span><span>躍遷 '+Math.min(1,s.eraWarps)+'/1</span><span>源核 +'+reentryReward()+'</span></div><p>'+(s.era<4?'解鎖'+galaxies[s.era+1][0]+'。':'星系巡迴提高開發等級要求。')+'每個星系的裂隙勳章每集齊 3 枚，該星系重生多獲 1 枚源核。</p>'+
- (reentryAllowed()?btn('deep','準備星系重生',0,'cta go'):'')+btn('laws','永久法則 · '+s.echo+' 枚源核',0,'cta')
-}
 function orbitScreen(k){
  if(k==='atlas')return atlasUI()
  if(k==='galaxies')return galaxyUI()
- if(k==='orbitHelp')return '<p>長按發射鍵可連發。每次發射獲得星塵，手動 ×1.5、暴擊 ×2、超載 ×2，三者可以疊加。每跨越 4 個航程目標，基礎產量增加 1。開啟自動發射可離線獲得星塵。</p>'+
+ if(k==='orbitHelp')return '<p>巡航策略可選自動拓展，批量開發保留原母港。每次發射獲得星塵，手動 ×1.5、暴擊 ×2、超載 ×2，三者可以疊加。每跨越 4 個航程目標，基礎產量增加 1。開啟自動發射可離線獲得星塵。</p>'+
  row('星塵產量',dustRate().toFixed(2)+' / 自動發射　'+(dustRate()*1.5).toFixed(2)+' / 手動發射','','gem')+
  row('星港開發','每開發或升級一次，全局收益 ×1.025，最多疊加 700 次。每顆星球最高 30 級。當前收益 '+mult(1.025**Math.min(700,portLevels()-1))+'。')+
  row('母港選擇','開發即自動駐紮。隨時切換已開發的母港，只啟用該星球及所屬星系的駐紮效果。')+
@@ -179,8 +168,7 @@ function orbitScreen(k){
  row('裂隙勳章','每個星團可挑戰一次又一次。首次提高評級會獲得星塵和晶石，每顆星永久提高 5% 躍遷獎勵。')+
  row('航程與宇宙','航程以公里衡量單次發射。宇宙採用架空星團及航線，消耗星塵開發。')+
  btn('atlas','返回宇宙',0,'cta go')
- if(k==='warp'||k==='confirm')return warpUI(k==='confirm')
- if(k==='deep')return '<p>完成星系重生會重建當前星港。現金、設備、本輪航程強化、主線和委託歸零。星球等級、星塵、科研、晶石、星核、勳章和法則全部保留。</p><p>新世代需重新躍遷一次。星塵基礎倍率提升至 '+mult(1.43**Math.min(35,s.era+1))+'，上限 35 代。'+(s.era<4?'新航線為'+galaxies[s.era+1][0]+'。':'下一輪目標為'+galaxies[(s.era+1)%5][0]+'。')+'</p>'+btn('reborn','確認重生 · +'+reentryReward()+' 枚源核',0,'cta go')
+ if(['warp','confirm','deep'].includes(k))return prestige(k)
  if(k==='laws')return '<p>星系重生 '+s.era+' 次　持有 <b class="purple">'+s.echo+' 枚源核</b><br>每次提升消耗 1 枚源核，永久保留。</p>'+laws.map(([a,d,p],i)=>row(a+' · Lv.'+s.laws[i],d,s.laws[i]>=[40,40,30,10][i]?'已滿級':btn('law','提升',i,s.echo?'go':''),p)).join('')+btn('warp','返回重生',0,'cta')
  if(k==='trial')return trialUI()
 }

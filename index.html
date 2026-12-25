@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071126">
 <link rel="preload" as="image" href="harbor.png">
-<title>星港計畫 · 星系遠征</title>
+<title>星港計畫 3.0 · 自動巡航</title>
 <link rel="stylesheet" href="game.css">
-<link rel="stylesheet" href="cosmos.css"></head>
+<link rel="stylesheet" href="cosmos.css"><link rel="stylesheet" href="cruise.css?v=3"></head>
 <body>
 <main>
 <header><div class="wrap">
@@ -26,13 +26,13 @@
 <button id="contract" data-do="missions" hidden></button><div id="combo"></div>
 <div class="controls">
 <button id="heat" data-do="heat"><div><i data-i="bolt"></i>超載<span id="fuel"></span></div><div class="track"><div id="power"></div></div></button>
-<button id="launch" data-do="launch"><div id="build"></div><div class="ltext"><i data-i="rocket"></i><span id="action">點火發射</span><small id="duration"></small></div></button>
-<button id="auto" data-do="auto" role="switch"><span>自動發射</span><div></div></button>
+<button id="launch" data-do="launch"><div id="build"></div><div class="ltext"><i data-i="rocket"></i><span id="action">啟動巡航</span><small id="duration"></small></div></button>
+<button id="auto" data-do="auto" role="switch"><span>巡航</span><div></div></button>
 </div>
 <div id="fx"></div>
 </section>
 <section id="deck"><div class="wrap">
-<div id="quest"><button data-do="missions" class="taskdesc"><i data-art="mission"></i><em>任務</em><b id="questName"></b><span id="questCount"></span></button><button data-do="quest" id="reward"></button></div>
+<div id="quest"><button data-do="log" class="taskdesc"><i data-art="mission"></i><em>巡航戰報</em><b id="questName"></b><span id="questCount"></span></button><button data-do="plan" id="reward">巡航策略</button><div id="pass"></div></div>
 <div class="bar"><div id="tabs"></div><button id="qty" data-do="qty"></button></div>
 <div id="cards"></div>
 </div></section>
@@ -40,5 +40,5 @@
 </main>
 <div id="shade" hidden><section id="dialog" role="dialog" aria-modal="true" aria-labelledby="title"><div class="heading"><b id="title"></b><button data-do="close" aria-label="關閉"><i data-i="x"></i></button></div><div id="inside"></div></section></div>
 <div id="toast" role="status"></div>
-<script src="art.js"></script><script src="cosmos.js"></script><script src="scene.js"></script><script src="game.js"></script>
+<script src="art.js"></script><script src="cosmos.js?v=3"></script><script src="scene.js"></script><script src="cruise.js?v=3"></script><script src="game.js?v=3"></script>
 </body></html>
