@@ -148,8 +148,9 @@ function warpGain(){return smallReady()?cores():0}
 function reentryAllowed(){return s.era<150&&countPlanets(focusSector()*12,12,tierNeed())===12&&s.eraWarps>0&&(s.legacy||s.eraFlights>=180)}
 function factor(n){return '×'+(n<1000?+n.toFixed(3):fmt(n))}
 function starter(p){
- return [Math.floor(240*1.18**tech(0)*planetCash()*(planetRange()*1.13**tech(1))**.31*p[0]*effNew()),
- Math.floor(52*planetRange()*1.13**tech(1)*p[1]),dustBase()*p[2]]
+ const openingReach=1.13**tech(1)*planetRange()
+ return [Math.floor(240*openingReach**.31*1.18**tech(0)*p[0]*planetCash()*effNew()),
+ Math.floor(52*openingReach*p[1]),dustBase()*p[2]]
 }
 function effNew(){let t=Math.max(1.12,6.53*.96**tech(2)*.92**s.laws[3]);return Math.max(2.8,t)/t}
 function nextPower(deep){return deep?power(s.warp,s.era+1):power(s.warp+cores(),s.era)}
